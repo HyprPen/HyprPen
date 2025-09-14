@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Auth Demo</title>
+</head>
+<body>
+  <h1>Auth Demo</h1>
+  <div>
+    <h2>Register</h2>
+    <input id="reg-email" placeholder="email" />
+    <input id="reg-pass" placeholder="password" type="password" />
+    <button id="reg-btn">Register</button>
+  </div>
+  <div>
+    <h2>Login</h2>
+    <input id="login-email" placeholder="email" />
+    <input id="login-pass" placeholder="password" type="password" />
+    <button id="login-btn">Login</button>
+  </div>
+  <div>
+    <h2>Protected</h2>
+    <button id="whoami-btn">Who am I</button>
+    <pre id="whoami"></pre>
+  </div>
+
+  <script type="module">
+    import Auth from './auth-client.js';
+
+    document.getElementById('reg-btn').onclick = async () => {
+      const email = document.getElementById('reg-email').value;
+      const pass = document.getElementById('reg-pass').value;
+      const res = await Auth.register(email, pass);
+      alert(JSON.stringify(res));
+    };
+
+    document.getElementById('login-btn').onclick = async () => {
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-pass').value;
+      const res = await Auth.login(email, pass);
+      alert(JSON.stringify(res));
+    };
+
+    document.getElementById('whoami-btn').onclick = async () => {
+      const token = Auth.getAccessToken();
+      const res = await fetch('/api/protected/me', { headers: { Authorization: `Bearer ${token}` } });
+      const body = await res.json();
+      document.getElementById('whoami').textContent = JSON.stringify(body, null, 2);
+    };
+  </script>
+</body>
+</html>
